@@ -9,17 +9,21 @@ state. The perturbation is encoded **only** from the canvas coordinates of its t
 genes — no ESM, GenePT, or GNN prior — which is what allows a gene never seen in
 training to be a valid test perturbation.
 
-```
-x ∈ R^20156  ──canvas──▶  [1024 × 154]  ──pathway ViT──▶  z₀ ∈ R^{194×768}
-                                                              │
-       target gene(s) ──footprint──▶ c ∈ R^384  ──transport──▶ z₁
-                                                              │
-                                                        decoder ──▶ Δ̂ ∈ R^20156
-```
+<p align="center">
+  <img src="assets/framework.png" width="100%" alt="The PAINT framework">
+</p>
 
 By default the pathway encoder, footprint, transport, and decoder (~109M + ~40M
 parameters) are trained end-to-end from random initialization; pass `--pretrained-encoder`
 to load and freeze a pretrained encoder checkpoint instead.
+
+## Pathway Canvas
+
+<p align="center">
+  <img src="assets/pathway_canvas.png" width="96%" alt="The pathway canvas: tiling, single-cell input, and perturbation response">
+</p>
+
+The `448 × 352` canvas (`32 × 32 = 1,024` patches of `14 × 11` pixels) allocates patches across Reactome root categories in proportion to gene count, with a dedicated grey region for unannotated protein-coding genes (`(a)`). Because each gene is written once into every pathway block it belongs to (`1` to `456` patches), the same 2-D geometry renders both a single cell's `log1p-CPM` expression (`(b)`) and a perturbation's transcriptional shift `Δ` (`(c)`), while giving unseen target genes an immediate parameter-free spatial footprint.
 
 ## Install
 
@@ -134,7 +138,7 @@ once against the held-out test reference; ablation utilities live in `extras/`.
 ```bibtex
 @inproceedings{feng2027paint,
   title     = {PAINT: Predicting Genetic Perturbation Responses on a Pathway-Anchored Canvas},
-  author    = {Feng, Yimiao and Lu, Ting and Zheng, Jie},
+  author    = {Yimiao Feng and Ting Lu and Jie Zheng},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
   year      = {2027}
 }
